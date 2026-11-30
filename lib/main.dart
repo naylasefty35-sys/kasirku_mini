@@ -1,21 +1,18 @@
 import 'models/models.dart';
+import 'models/exceptions.dart';
+
 void main() {
+  final produk = ProdukMakanan.restok('MKN001', 'Nasi Goreng', 15000, 2);
+  final keranjang = Keranjang()..tambah(produk, jumlah: 5); // sengaja melebihi stok
 
-  final List<Produk> katalog = [
-    ProdukMakanan.restok('MKN001', 'Nasi Goreng', 15000, 10),
-    ProdukMinuman.restok('MNM001', 'Es Teh Manis', 5000, 20),
-  ];
-  for (final produk in katalog) {
-    // Menggabungkan tampilan nama, stok, dan pajak sekaligus
-    print('${produk.nama}: stok ${produk.stok} | pajak Rp${produk.hitungPajak()}');
+  try {
+    final transaksi = keranjang.checkout();
+    print('Checkout berhasil: ${transaksi.idTransaksi}');
+  } on StokTidakCukupException catch (e) {
+    print('Gagal: ${e.message}');
+  } on KeranjangKosongException catch (e) {
+    print('Gagal: ${e.message}');
+  } finally {
+    print('Proses checkout selesai diproses.'); // selalu jalan, berhasil atau gagal
   }
-
-  final kategoriUnik = <String>{};
-  kategoriUnik.add('Makanan Berat');
-  kategoriUnik.add('Minuman Dingin');
-  kategoriUnik.add('Makanan Berat'); // duplikat, akan diabaikan
-  print(kategoriUnik); // hanya 2 elemen
-
-
-  print('Daftar Kategori: $kategoriUnik');
 }
